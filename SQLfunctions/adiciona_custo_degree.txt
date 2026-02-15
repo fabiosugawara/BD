@@ -1,0 +1,18 @@
+CREATE OR REPLACE FUNCTION adiciona_custo_degree()
+RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE financial_account
+    SET degree_cost = degree_cost + (
+        SELECT price FROM degree WHERE degree_id = NEW.degree_id
+    )
+    WHERE student_id = NEW.student_id;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+
+CREATE TRIGGER trg_adiciona_custo_degree
+AFTER INSERT ON academic_record
+FOR EACH ROW
+EXECUTE FUNCTION adiciona_custo_degree();

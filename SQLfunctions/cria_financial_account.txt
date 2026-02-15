@@ -1,0 +1,14 @@
+CREATE OR REPLACE FUNCTION cria_financial_account()
+RETURNS TRIGGER AS $$
+BEGIN
+    INSERT INTO financial_account (student_id, tuition_balance, activity_cost)
+    VALUES (NEW.student_id, 0, 0);
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_cria_financial_account
+AFTER INSERT ON student
+FOR EACH ROW
+EXECUTE FUNCTION cria_financial_account();

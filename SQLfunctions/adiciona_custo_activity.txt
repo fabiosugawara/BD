@@ -1,0 +1,18 @@
+CREATE OR REPLACE FUNCTION adiciona_custo_activity()
+RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE financial_account
+    SET activity_cost = activity_cost + (
+        SELECT fees FROM extracurricular_activity WHERE activity_id = NEW.activity_id
+    )
+    WHERE student_id = NEW.student_id;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+
+CREATE TRIGGER trg_adiciona_custo_activity
+AFTER INSERT ON student_activity
+FOR EACH ROW
+EXECUTE FUNCTION adiciona_custo_activity();

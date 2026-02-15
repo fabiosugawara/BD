@@ -1,0 +1,16 @@
+CREATE OR REPLACE FUNCTION atualizar_slots_class()
+RETURNS TRIGGER AS $$
+BEGIN
+    update class
+    set available_spots = available_spots - 1
+    where edition_id = NEW.edition_id
+    and available_spots > 0;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_atualizar_slots_class
+AFTER INSERT ON student_class
+FOR EACH ROW
+EXECUTE FUNCTION atualizar_slots_class();

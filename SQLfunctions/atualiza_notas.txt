@@ -1,0 +1,65 @@
+-- Procedure: atualiza_grades_enrollment_por_edition
+-- Atualiza a coluna `grade` da tabela `enrollment` com base na soma das avaliações da tabela `evaluation`
+-- para todos os cursos de uma dada edição (edition_id) ->para não estar a verifacr os que não precisamos
+
+CREATE OR REPLACE PROCEDURE atualiza_grades_enrollment_por_edition(p_edition_id INT)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    rec RECORD;
+BEGIN
+    FOR rec IN
+        SELECT student_id, course_id, edition_id, SUM(score) AS total_grade
+        FROM evaluation
+        WHERE edition_id = p_edition_id
+        GROUP BY student_id, course_id, edition_id
+    LOOP
+        UPDATE enrollment
+        SET grade = rec.total_grade
+        WHERE student_id = rec.student_id
+          AND course_id = rec.course_id
+          AND edition_id = rec.edition_id;
+    END LOOP;
+END $$;
+
+
+-- Procedure: atualiza_academic_avg_por_edition
+-- Atualiza a coluna `academic_avg` da tabela `academic_record` com base na média das `grades` da tabela `enrollment`
+-- para todos os estudantes de uma dada edição (edition_id).
+
+CREATE OR REPLACE PROCEDURE atualiza_academic_avg_por_edition(p_edition_id INT)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    rec RECORD;
+BEGIN
+    FOR rec IN
+        SELECT student_id, AVG(grade) AS avg_grade
+        FROM enrollment
+        WHERE edition_id = p_edition_id
+        GROUP BY student_id
+    LOOP
+        UPDATE academic_record
+        SET academic_avg = rec.avg_grade
+        WHERE student_id = rec.student_id;
+    END LOOP;
+END $$;
+
+
+---função de trigger->juntar as 2
+CREATE OR REPLACE FUNCTION atualiza_notas()
+RETURNS TRIGGER AS $$
+BEGIN
+    -- Chama as procedures passando o edition_id do novo registro inserido
+    CALL atualiza_grades_enrollment_por_edition(NEW.edition_id);
+    CALL atualiza_academic_avg_por_edition(NEW.edition_id);
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- trigger associada à tabela evaluation->onde vão entrar as notas
+CREATE TRIGGER trg_atualiza_notas
+AFTER INSERT ON evaluation
+FOR EACH ROW
+EXECUTE FUNCTION atualiza_notas();

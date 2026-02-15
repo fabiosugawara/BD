@@ -1,0 +1,24 @@
+register student
+	insert into student
+	->trigger insert into fincncial account?
+
+enroll degree
+	insert into academic_record
+	->trigger trg_adiciona_custo_degree
+
+enroll activity
+	insert into student_activity
+	->trigger trg_adiciona_custo_activity
+
+enroll course_edition
+	->trigger trg_validar_enroll_course_edition
+	->insert into enrollment
+	->insert into student_class
+	->trigger trg_atualizar_slots_class
+	->trigger trg_atualizar_slots_edition
+
+submit grade
+	->insert into evaluation
+	->trigger trg_atualiza_grades_enrollment_por_edition
+	->trigger trg_atualiza_academic_avg_por_edition
+	->trigger atualiza aproved edition

@@ -1,0 +1,16 @@
+CREATE OR REPLACE FUNCTION insere_enrollment()
+RETURNS TRIGGER AS $$
+BEGIN
+    -- Insere na enrollment usando os dados do novo registro em student_class
+    INSERT INTO enrollment (student_id, course_id, edition_id)
+    VALUES (NEW.student_id, NEW.course_id, NEW.edition_id);
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+
+CREATE TRIGGER trg_insere_enrollment
+AFTER INSERT ON student_class
+FOR EACH ROW
+EXECUTE FUNCTION insere_enrollment();

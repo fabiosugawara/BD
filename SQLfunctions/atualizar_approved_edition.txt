@@ -1,0 +1,39 @@
+--vai por enrollment e separa por edition_id e vê quantos 
+--têm o grade nessa edition >=9,5
+CREATE OR REPLACE PROCEDURE atualiza_approved_edition_por_edition()
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    rec RECORD;
+BEGIN
+    FOR rec IN
+    	SELECT 
+    		edition_id,
+    		COUNT(*) AS approved_students
+		FROM 
+    		enrollment
+		WHERE 
+    		grade >= 9.5
+		GROUP BY 
+    		edition_id
+    LOOP
+        UPDATE course_edition
+        SET approved = rec.approved_students
+        WHERE edition_id = rec.edition_id;
+    END LOOP;
+END $$;
+
+CREATE OR REPLACE FUNCTION trigger_atualiza_approved_edition()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    CALL atualiza_approved_edition_por_edition();
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_atualiza_approved_edition
+AFTER INSERT OR UPDATE ON enrollment
+FOR EACH STATEMENT
+EXECUTE FUNCTION trigger_atualiza_approved_edition();
